@@ -1,0 +1,85 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --bg: 255 255 255;
+  --subtle: 247 248 250;
+  --line: 226 229 235;
+  --fg: 19 23 31;
+  --muted: 92 102 118;
+  --faint: 134 144 159;
+  --accent: 13 148 136;
+  --accent-fg: 15 118 110;
+  --code: 247 248 250;
+  color-scheme: light;
+}
+.dark {
+  --bg: 12 14 18;
+  --subtle: 17 20 25;
+  --line: 38 43 52;
+  --fg: 233 236 241;
+  --muted: 154 164 178;
+  --faint: 108 119 134;
+  --accent: 45 212 191;
+  --accent-fg: 94 234 212;
+  --code: 20 24 30;
+  color-scheme: dark;
+}
+
+@layer base {
+  html { scroll-behavior: smooth; scrollbar-gutter: stable; }
+  body { @apply bg-bg font-sans text-fg antialiased; }
+  :focus-visible { outline: 2px solid rgb(var(--accent)); outline-offset: 2px; border-radius: 4px; }
+  ::selection { background: rgb(var(--accent) / 0.25); }
+  nav::-webkit-scrollbar, .overflow-y-auto::-webkit-scrollbar { width: 8px; }
+  nav::-webkit-scrollbar-thumb, .overflow-y-auto::-webkit-scrollbar-thumb { background: rgb(var(--line)); border-radius: 8px; }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } * { animation-duration: 0.01ms !important; } }
+}
+
+/* ---------- Article typography (content fetched from the lesson page) ---------- */
+.prose-course { @apply font-read text-[1.0625rem] leading-[1.75] text-fg; overflow-wrap: anywhere; }
+.prose-course > :first-child { margin-top: 0; }
+.prose-course p { margin: 1.1em 0; }
+.prose-course h1, .prose-course h2, .prose-course h3, .prose-course h4, .prose-course h5, .prose-course h6 {
+  @apply font-sans font-semibold text-fg; letter-spacing: -0.012em; line-height: 1.3; scroll-margin-top: 5rem;
+}
+.prose-course h2 { font-size: 1.55rem; margin: 2.5em 0 0.7em; }
+.prose-course h3 { font-size: 1.22rem; margin: 2em 0 0.55em; }
+.prose-course h4, .prose-course h5, .prose-course h6 { font-size: 1.05rem; margin: 1.6em 0 0.4em; }
+.prose-course a { color: rgb(var(--accent-fg)); text-decoration: underline; text-decoration-color: rgb(var(--accent) / 0.35); text-underline-offset: 3px; }
+.prose-course a:hover { text-decoration-color: currentColor; }
+.prose-course strong { font-weight: 650; }
+.prose-course ul, .prose-course ol { margin: 1em 0; padding-left: 1.5em; }
+.prose-course ul { list-style: disc; } .prose-course ol { list-style: decimal; }
+.prose-course li { margin: 0.4em 0; padding-left: 0.2em; }
+.prose-course li::marker { color: rgb(var(--faint)); }
+.prose-course blockquote { margin: 1.5em 0; padding: 0.1em 0 0.1em 1.1em; border-left: 3px solid rgb(var(--accent) / 0.5); color: rgb(var(--muted)); }
+.prose-course :not(pre) > code {
+  @apply font-mono; font-size: 0.86em; padding: 0.12em 0.38em; border-radius: 5px;
+  background: rgb(var(--code)); border: 1px solid rgb(var(--line));
+}
+.prose-course img { display: block; max-width: 100%; height: auto; margin: 1.6em auto; border-radius: 8px; }
+.dark .prose-course img { background: #fff; } /* keeps transparent diagrams legible */
+.prose-course figure { margin: 1.6em 0; } .prose-course figcaption { font-size: 0.875rem; color: rgb(var(--muted)); text-align: center; }
+.prose-course hr { margin: 2.6em 0; border: 0; border-top: 1px solid rgb(var(--line)); }
+.prose-course iframe { width: 100%; aspect-ratio: 16 / 9; height: auto; border: 0; border-radius: 10px; margin: 1.6em 0; }
+.prose-course details { margin: 1em 0; padding: 0.6em 1em; border: 1px solid rgb(var(--line)); border-radius: 8px; }
+.prose-course summary { cursor: pointer; font-weight: 600; }
+.prose-course .table-wrap { overflow-x: auto; margin: 1.6em 0; border: 1px solid rgb(var(--line)); border-radius: 8px; }
+.prose-course table { @apply font-sans; width: 100%; border-collapse: collapse; font-size: 0.9rem; line-height: 1.5; }
+.prose-course th, .prose-course td { padding: 0.55rem 0.85rem; text-align: left; border-bottom: 1px solid rgb(var(--line)); vertical-align: top; }
+.prose-course th { background: rgb(var(--subtle)); font-weight: 600; white-space: nowrap; }
+.prose-course tr:last-child td { border-bottom: 0; }
+.prose-course .katex-display { overflow-x: auto; overflow-y: hidden; padding: 0.3em 0; }
+
+/* Code blocks (Shiki, dual theme via CSS variables) */
+.code-block { margin: 1.6em 0; border: 1px solid rgb(var(--line)); border-radius: 10px; background: rgb(var(--code)); overflow: hidden; }
+.code-block figcaption { @apply font-sans; display: flex; align-items: center; justify-content: space-between; min-height: 2.1rem; padding: 0.2rem 0.5rem 0.2rem 0.9rem; border-bottom: 1px solid rgb(var(--line)); font-size: 0.75rem; color: rgb(var(--muted)); }
+.code-block figcaption button { padding: 0.2rem 0.55rem; border-radius: 6px; color: rgb(var(--muted)); transition: background 0.15s, color 0.15s; }
+.code-block figcaption button:hover { background: rgb(var(--fg) / 0.07); color: rgb(var(--fg)); }
+.code-block pre { @apply font-mono; margin: 0; padding: 1rem 1.1rem; overflow-x: auto; font-size: 0.84rem; line-height: 1.65; background: transparent !important; }
+.code-block pre code { display: block; width: max-content; min-width: 100%; }
+.shiki span { color: var(--shiki-light); }
+.dark .shiki span { color: var(--shiki-dark); }
+.prose-course .code-block :not(pre) > code, .code-block pre code { border: 0; padding: 0; background: none; font-size: inherit; }

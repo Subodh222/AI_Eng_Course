@@ -1,0 +1,40 @@
+{
+  "name": "ai-engineering-course-platform",
+  "version": "1.0.0",
+  "private": true,
+  "description": "A documentation-style learning platform for the AI Engineering Course (github.com/amitshekhariitbhu/ai-engineering-course)",
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "typecheck": "tsc --noEmit",
+    "sync": "node scripts/sync-course.mjs",
+    "check-links": "node scripts/check-links.mjs",
+    "test:extract": "tsx scripts/test-extract.mts",
+    "test:progress": "tsx scripts/test-progress.mts",
+    "test": "npm run test:extract && npm run test:progress"
+  },
+  "dependencies": {
+    "cheerio": "^1.0.0",
+    "clsx": "^2.1.1",
+    "katex": "^0.16.11",
+    "lucide-react": "^0.468.0",
+    "next": "^15.1.0",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "sanitize-html": "^2.13.1",
+    "shiki": "^1.24.0",
+    "tailwind-merge": "^2.5.5"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "@types/sanitize-html": "^2.13.0",
+    "autoprefixer": "^10.4.20",
+    "postcss": "^8.4.49",
+    "tailwindcss": "^3.4.17",
+    "tsx": "^4.19.2",
+    "typescript": "^5.7.2"
+  }
+}
