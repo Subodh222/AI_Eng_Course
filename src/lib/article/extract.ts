@@ -31,6 +31,16 @@ const KATEX_CLASS =
 
 const EM = /^-?[\d.]+(em|px|%)$/
 
+/** Largest candidate from a srcset string (by w/x descriptor). */
+function fromSrcset(v?: string): string | undefined {
+  if (!v) return undefined
+  const parts = v.split(',').map((x) => x.trim().split(/\s+/)).filter((p) => p[0])
+  if (!parts.length) return undefined
+  const weight = (d?: string) => (d ? parseFloat(d) || 0 : 0)
+  return parts.sort((a, b) => weight(b[1]) - weight(a[1]))[0][0]
+}
+const isPlaceholder = (u?: string) => !u || (u.startsWith('data:') && u.length < 1000)
+
 export function extractArticle(html: string, baseUrl: string, opts: ExtractOptions = {}): Extracted | null {
   const $ = cheerio.load(html)
 
@@ -43,22 +53,39 @@ export function extractArticle(html: string, baseUrl: string, opts: ExtractOptio
   }
   const root = container.clone()
 
+    // 2a. Lazy-loaded images often keep the real <img> inside <noscript>; surface it and drop the placeholder before it.
+  root.find('noscript').each((_, el) => {
+    const inner = cheerio.load($(el).text() || $(el).html() || '', null, false)
+    const img = inner('img').first()
+    if (!img.length) return
+    const prev = $(el).prev('img')
+    if (prev.length && isPlaceholder(prev.attr('src'))) prev.remove()
+    $(el).replaceWith(inner.html(img) ?? '')
+  })
+
   // 2. Remove page chrome and anything interactive.
   root.find('script, style, noscript, nav, form, button, input, select, textarea, aside, footer, header, template, object, embed, link, meta').remove()
   root.find('iframe').each((_, el) => { if (!/youtube(-nocookie)?\.com\/embed\//.test($(el).attr('src') ?? '')) $(el).remove() })
   root.find('dl').each((_, el) => { if (/Published on|Authors?/i.test($(el).text())) $(el).remove() })
   root.find('h1').first().remove()
 
-  // 3. Images: absolute URLs, unwrap Next.js optimizer URLs, honour lazy-loading attributes.
+    // 3. Images: pick the real source (not a lazy-load placeholder), make it absolute, unwrap Next.js optimizer URLs.
   root.find('img').each((_, el) => {
     const $img = $(el)
-    let src = $img.attr('data-src') || $img.attr('src') || ''
+    const picture = $img.parent('picture').find('source').first()
+    const candidates = [
+      $img.attr('data-src'), $img.attr('data-lazy-src'), $img.attr('data-original'),
+      fromSrcset($img.attr('data-srcset')), $img.attr('src'), fromSrcset($img.attr('srcset')), fromSrcset(picture.attr('srcset')),
+    ]
+    let src = candidates.find((c) => !isPlaceholder(c)) ?? candidates.find(Boolean) ?? ''
     if (!src) { $img.remove(); return }
-    try {
-      let abs = new URL(src, baseUrl)
-      if (abs.pathname.startsWith('/_next/image') && abs.searchParams.get('url')) abs = new URL(abs.searchParams.get('url')!, baseUrl)
-      src = abs.toString()
-    } catch { $img.remove(); return }
+    if (!src.startsWith('data:')) {
+      try {
+        let abs = new URL(src, baseUrl)
+        if (abs.pathname.startsWith('/_next/image') && abs.searchParams.get('url')) abs = new URL(abs.searchParams.get('url')!, baseUrl)
+        src = abs.toString()
+      } catch { $img.remove(); return }
+    }
     $img.attr('src', src).attr('loading', 'lazy').removeAttr('srcset').removeAttr('data-src')
   })
 
@@ -122,7 +149,7 @@ export function extractArticle(html: string, baseUrl: string, opts: ExtractOptio
     ],
     allowedAttributes: {
       a: ['href', 'id', 'title', 'target', 'rel'],
-      img: ['src', 'alt', 'title', 'width', 'height', 'loading'],
+      img: ['src', 'alt', 'title', 'width', 'height', 'loading', 'referrerpolicy'],
       iframe: ['src', 'title', 'allowfullscreen', 'width', 'height'],
       div: ['data-code', 'style'],
       span: ['style', 'aria-hidden'],
@@ -154,7 +181,7 @@ export function extractArticle(html: string, baseUrl: string, opts: ExtractOptio
   })
 
   // 8. Wrap tables so wide ones scroll instead of breaking the layout.
-  const wrapped = clean.replace(/<table/g, '<div class="table-wrap"><table').replace(/<\/table>/g, '</table></div>')
+  const wrapped = clean.replace(/<img /g, '<img referrerpolicy="no-referrer" ').replace(/<table/g, '<div class="table-wrap"><table').replace(/<\/table>/g, '</table></div>')
   const words = cheerio.load(wrapped).text().split(/\s+/).filter(Boolean).length
   if (words < 40) return null
   return { html: wrapped, codes, toc, words }
