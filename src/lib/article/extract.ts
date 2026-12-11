@@ -77,7 +77,8 @@ export function extractArticle(html: string, baseUrl: string, opts: ExtractOptio
       $img.attr('data-src'), $img.attr('data-lazy-src'), $img.attr('data-original'),
       fromSrcset($img.attr('data-srcset')), $img.attr('src'), fromSrcset($img.attr('srcset')), fromSrcset(picture.attr('srcset')),
     ]
-    let src = candidates.find((c) => !isPlaceholder(c)) ?? candidates.find(Boolean) ?? ''
+    // An <img> whose only source is a placeholder (e.g. the empty SVG spacer Next.js <Image> emits) is dropped.
+    let src = candidates.find((c) => !isPlaceholder(c)) ?? ''
     if (!src) { $img.remove(); return }
     if (!src.startsWith('data:')) {
       try {
