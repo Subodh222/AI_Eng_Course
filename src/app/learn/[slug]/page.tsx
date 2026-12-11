@@ -58,3 +58,5 @@ export default async function LessonPage({ params }: Props) {
     </div>
   )
 }
+
+export const maxDuration = 30

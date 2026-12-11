@@ -26,6 +26,7 @@
     "shiki": "^1.24.0",
     "tailwind-merge": "^2.5.5"
   },
+  "engines": { "node": ">=20.9.0" },
   "devDependencies": {
     "@types/node": "^22.10.0",
     "@types/react": "^19.0.0",
